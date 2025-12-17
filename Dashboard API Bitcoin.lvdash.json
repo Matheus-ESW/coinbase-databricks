@@ -51,9 +51,1099 @@
         "where criptomoeda = 'BTC'\r\n",
         "ORDER BY timestamp"
       ]
+    },
+    {
+      "name": "8e5ddb12",
+      "displayName": "cotacao_atual_brl_x_usd",
+      "queryLines": [
+        "SELECT\r\n",
+        "  criptomoeda,\r\n",
+        "  MAX_BY(valor_usd, timestamp) AS valor_usd_atual,\r\n",
+        "  MAX_BY(valor_brl, timestamp) AS valor_brl_atual\r\n",
+        "FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data\r\n",
+        "GROUP BY criptomoeda;"
+      ]
+    },
+    {
+      "name": "39740cc8",
+      "displayName": "taxa_conversao_atual",
+      "queryLines": [
+        "SELECT\r\n",
+        "  criptomoeda,\r\n",
+        "  MAX_BY(taxa_conversao_usd_brl, timestamp) AS taxa_usd_brl_atual\r\n",
+        "FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data\r\n",
+        "GROUP BY criptomoeda;"
+      ]
+    },
+    {
+      "name": "ce6fef55",
+      "displayName": "datahora_ultima_atualizacao",
+      "queryLines": [
+        "SELECT\r\n",
+        "  MAX(timestamp) AS ultima_atualizacao\r\n",
+        "FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data;"
+      ]
+    },
+    {
+      "name": "8f4d2ed8",
+      "displayName": "variacao_percentual_last_24h",
+      "queryLines": [
+        "WITH base AS (\r\n",
+        "  SELECT\r\n",
+        "    criptomoeda,\r\n",
+        "    valor_usd,\r\n",
+        "    valor_brl,\r\n",
+        "    timestamp,\r\n",
+        "    LAG(valor_usd) OVER (\r\n",
+        "      PARTITION BY criptomoeda\r\n",
+        "      ORDER BY timestamp\r\n",
+        "    ) AS valor_anterior\r\n",
+        "  FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data\r\n",
+        ")\r\n",
+        "SELECT\r\n",
+        "  criptomoeda,\r\n",
+        "  valor_usd,\r\n",
+        "  valor_brl,\r\n",
+        "  ((valor_usd - valor_anterior) / valor_anterior) * 100 AS variacao_percentual_24h\r\n",
+        "FROM base\r\n",
+        "WHERE valor_anterior IS NOT NULL;"
+      ]
+    },
+    {
+      "name": "9beee34f",
+      "displayName": "max_min_periodo",
+      "queryLines": [
+        "SELECT\r\n",
+        "  criptomoeda,\r\n",
+        "  MAX(valor_usd) AS max_usd,\r\n",
+        "  MIN(valor_usd) AS min_usd\r\n",
+        "FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data\r\n",
+        "GROUP BY criptomoeda;"
+      ]
+    },
+    {
+      "name": "fccbc8c5",
+      "displayName": "media_movel_7peri",
+      "queryLines": [
+        "SELECT\r\n",
+        "  criptomoeda,\r\n",
+        "  timestamp,\r\n",
+        "  valor_usd,\r\n",
+        "  AVG(valor_usd) OVER (\r\n",
+        "    PARTITION BY criptomoeda\r\n",
+        "    ORDER BY timestamp\r\n",
+        "    ROWS BETWEEN 6 PRECEDING AND CURRENT ROW\r\n",
+        "  ) AS media_movel_7\r\n",
+        "FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data;"
+      ]
+    },
+    {
+      "name": "74ca9532",
+      "displayName": "media_movel_30peri",
+      "queryLines": [
+        "SELECT\r\n",
+        "  criptomoeda,\r\n",
+        "  timestamp,\r\n",
+        "  valor_usd,\r\n",
+        "  AVG(valor_usd) OVER (\r\n",
+        "    PARTITION BY criptomoeda\r\n",
+        "    ORDER BY timestamp\r\n",
+        "    ROWS BETWEEN 29 PRECEDING AND CURRENT ROW\r\n",
+        "  ) AS media_movel_30\r\n",
+        "FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data;"
+      ]
+    },
+    {
+      "name": "62632ad0",
+      "displayName": "desvio_padrao",
+      "queryLines": [
+        "-- SELECT\r\n",
+        "--   criptomoeda,\r\n",
+        "--   valor_usd,\r\n",
+        "--   timestamp,\r\n",
+        "--   STDDEV(valor_usd) AS volatilidade_usd\r\n",
+        "-- FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data\r\n",
+        "-- GROUP BY criptomoeda, valor_usd, timestamp;\r\n",
+        "\r\n",
+        "SELECT\r\n",
+        "  criptomoeda,\r\n",
+        "  date_trunc('day', timestamp) AS dia,\r\n",
+        "  STDDEV(valor_usd) AS volatilidade_dia\r\n",
+        "FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data\r\n",
+        "GROUP BY criptomoeda, date_trunc('day', timestamp)\r\n",
+        "ORDER BY dia;"
+      ]
+    },
+    {
+      "name": "10a77f22",
+      "displayName": "evolucao_taxa_cambio",
+      "queryLines": [
+        "SELECT\r\n",
+        "  timestamp,\r\n",
+        "  taxa_conversao_usd_brl\r\n",
+        "FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data\r\n",
+        "ORDER BY timestamp;"
+      ]
+    },
+    {
+      "name": "655914ac",
+      "displayName": "min_media_max_taxa_cambio",
+      "queryLines": [
+        "SELECT\r\n",
+        "  MAX(taxa_conversao_usd_brl) AS max_taxa,\r\n",
+        "  MIN(taxa_conversao_usd_brl) AS min_taxa,\r\n",
+        "  AVG(taxa_conversao_usd_brl) AS media_taxa\r\n",
+        "FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data;"
+      ]
+    },
+    {
+      "name": "e4961783",
+      "displayName": "volume_registro_hora",
+      "queryLines": [
+        "SELECT\r\n",
+        "  date_trunc('hour', timestamp) AS hora,\r\n",
+        "  COUNT(*) AS qtd_registros\r\n",
+        "FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data\r\n",
+        "GROUP BY date_trunc('hour', timestamp)\r\n",
+        "ORDER BY hora;"
+      ]
+    },
+    {
+      "name": "ab8a68d4",
+      "displayName": "data_quality",
+      "queryLines": [
+        "SELECT\r\n",
+        "  COUNT(*) AS total_registros,\r\n",
+        "  SUM(CASE WHEN valor_usd IS NULL THEN 1 ELSE 0 END) AS qtd_null_valor_usd,\r\n",
+        "  SUM(CASE WHEN valor_brl IS NULL THEN 1 ELSE 0 END) AS qtd_null_valor_brl\r\n",
+        "FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data;"
+      ]
+    },
+    {
+      "name": "e481298b",
+      "displayName": "ranking_cripto",
+      "queryLines": [
+        "SELECT\r\n",
+        "  criptomoeda,\r\n",
+        "  MAX_BY(valor_usd, timestamp) AS valor_usd_atual\r\n",
+        "FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data\r\n",
+        "GROUP BY criptomoeda\r\n",
+        "ORDER BY valor_usd_atual DESC;"
+      ]
+    },
+    {
+      "name": "46b9a088",
+      "displayName": "corr_usd_taxa_cambio",
+      "queryLines": [
+        "SELECT\r\n",
+        "  CORR(valor_usd, taxa_conversao_usd_brl) AS correlacao_usd_cambio\r\n",
+        "FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data;"
+      ]
     }
   ],
   "pages": [
+    {
+      "name": "ec017d56",
+      "displayName": "Dashboard Bitcoin",
+      "layout": [
+        {
+          "widget": {
+            "name": "b539be03",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "8e5ddb12",
+                  "fields": [
+                    {
+                      "name": "valor_usd_atual",
+                      "expression": "`valor_usd_atual`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "valor_usd_atual",
+                  "rowNumber": 0,
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Cotação USD"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "ccd44eb7",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## <span style=\"text-align:center;display:block\">Cotação Atual</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "dbe3882c",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## <span style=\"text-align:center;display:block\">Taxa de Conversão</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 1,
+            "width": 1,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "e1326550",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## <span style=\"text-align:center;display:block\">Variação</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 1,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "882eb26f",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "39740cc8",
+                  "fields": [
+                    {
+                      "name": "taxa_usd_brl_atual",
+                      "expression": "`taxa_usd_brl_atual`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "taxa_usd_brl_atual",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    },
+                    "significantFigures": {
+                      "type": "all"
+                    },
+                    "hideGroupSeparator": false
+                  },
+                  "style": {
+                    "rules": [
+                      {
+                        "condition": {
+                          "operator": ">="
+                        },
+                        "color": "#00A972"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "4478490e",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "8f4d2ed8",
+                  "fields": [
+                    {
+                      "name": "variacao_percentual_24h",
+                      "expression": "`variacao_percentual_24h`"
+                    },
+                    {
+                      "name": "valor_usd",
+                      "expression": "`valor_usd`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "valor_usd",
+                  "style": {
+                    "fontSize": 48
+                  },
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    },
+                    "significantFigures": {
+                      "type": "all"
+                    }
+                  }
+                },
+                "target": {
+                  "fieldName": "variacao_percentual_24h",
+                  "style": {
+                    "fontSize": 20,
+                    "rules": [
+                      {
+                        "condition": {
+                          "operand": {
+                            "type": "data-value",
+                            "value": "0"
+                          },
+                          "operator": "<"
+                        },
+                        "color": {
+                          "themeColorType": "visualizationColors",
+                          "position": 4
+                        },
+                        "bold": true
+                      },
+                      {
+                        "condition": {
+                          "operand": {
+                            "type": "data-value",
+                            "value": "0"
+                          },
+                          "operator": "="
+                        },
+                        "color": {
+                          "themeColorType": "fontColor"
+                        }
+                      },
+                      {
+                        "condition": {
+                          "operand": {
+                            "type": "data-value",
+                            "value": "0"
+                          },
+                          "operator": ">"
+                        },
+                        "color": "#00A972"
+                      }
+                    ]
+                  },
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    },
+                    "significantFigures": {
+                      "type": "all"
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "BTC (USD)"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "3861e438",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "8e5ddb12",
+                  "fields": [
+                    {
+                      "name": "valor_brl_atual",
+                      "expression": "`valor_brl_atual`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "valor_brl_atual",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    },
+                    "significantFigures": {
+                      "type": "all"
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Cotação BRL",
+                "headerAlignment": "left"
+              }
+            }
+          },
+          "position": {
+            "x": 1,
+            "y": 2,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "b4b57d40",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## <span style=\"text-align:center;display:block\">Ultima Atualização</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 1,
+            "width": 1,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "f4bac6c4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ce6fef55",
+                  "fields": [
+                    {
+                      "name": "ultima_atualizacao",
+                      "expression": "`ultima_atualizacao`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "ultima_atualizacao",
+                  "style": {
+                    "fontSize": 28,
+                    "rules": [
+                      {
+                        "condition": {
+                          "operator": ">="
+                        },
+                        "color": "#00A972"
+                      }
+                    ]
+                  },
+                  "format": {
+                    "type": "date-time",
+                    "date": "locale-number-month",
+                    "time": "locale-hour-minute",
+                    "leadingZeros": true
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "a6cba40d",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "8f4d2ed8",
+                  "fields": [
+                    {
+                      "name": "variacao_percentual_24h",
+                      "expression": "`variacao_percentual_24h`"
+                    },
+                    {
+                      "name": "valor_brl",
+                      "expression": "`valor_brl`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "valor_brl",
+                  "style": {
+                    "fontSize": 40
+                  },
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "BRL",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    },
+                    "significantFigures": {
+                      "type": "all"
+                    },
+                    "hideGroupSeparator": false
+                  }
+                },
+                "target": {
+                  "fieldName": "variacao_percentual_24h",
+                  "style": {
+                    "fontSize": 20,
+                    "rules": [
+                      {
+                        "condition": {
+                          "operand": {
+                            "type": "data-value",
+                            "value": "0"
+                          },
+                          "operator": "<"
+                        },
+                        "color": {
+                          "themeColorType": "visualizationColors",
+                          "position": 4
+                        },
+                        "bold": true
+                      },
+                      {
+                        "condition": {
+                          "operand": {
+                            "type": "data-value",
+                            "value": "0"
+                          },
+                          "operator": "="
+                        },
+                        "color": {
+                          "themeColorType": "fontColor"
+                        }
+                      },
+                      {
+                        "condition": {
+                          "operand": {
+                            "type": "data-value",
+                            "value": "0"
+                          },
+                          "operator": ">"
+                        },
+                        "color": "#00A972"
+                      }
+                    ]
+                  },
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    },
+                    "significantFigures": {
+                      "type": "all"
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "BTC (BRL)"
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 2,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "3e826664",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "fccbc8c5",
+                  "fields": [
+                    {
+                      "name": "timestamp",
+                      "expression": "`timestamp`"
+                    },
+                    {
+                      "name": "media_movel_7",
+                      "expression": "`media_movel_7`"
+                    },
+                    {
+                      "name": "valor_usd",
+                      "expression": "`valor_usd`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "timestamp",
+                  "axis": {
+                    "hideGrid": false,
+                    "hideLabels": false,
+                    "labelAngle": 0
+                  },
+                  "format": {
+                    "type": "date-time",
+                    "date": "none",
+                    "time": "locale-hour-minute"
+                  },
+                  "displayName": "Data",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fields": [
+                    {
+                      "fieldName": "media_movel_7",
+                      "displayName": "Média Móvel - 7 Períodos"
+                    },
+                    {
+                      "fieldName": "valor_usd",
+                      "displayName": "Cot. Atual - Valor USD"
+                    }
+                  ],
+                  "scale": {
+                    "type": "quantitative",
+                    "reverse": false
+                  },
+                  "axis": {
+                    "title": "Valor Cotação",
+                    "hideLabels": false,
+                    "hideGrid": false,
+                    "labelAngle": 0
+                  },
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    },
+                    "significantFigures": {
+                      "type": "all"
+                    }
+                  }
+                },
+                "color": {
+                  "legend": {
+                    "hideTitle": true,
+                    "hide": false,
+                    "position": "bottom"
+                  }
+                },
+                "label": {
+                  "show": false
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Média Móvel - 7 Períodos"
+              },
+              "mark": {
+                "size": 0.3
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "12529581",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "74ca9532",
+                  "fields": [
+                    {
+                      "name": "timestamp",
+                      "expression": "`timestamp`"
+                    },
+                    {
+                      "name": "media_movel_30",
+                      "expression": "`media_movel_30`"
+                    },
+                    {
+                      "name": "valor_usd",
+                      "expression": "`valor_usd`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "timestamp",
+                  "axis": {
+                    "hideGrid": false,
+                    "hideLabels": false,
+                    "labelAngle": 0
+                  },
+                  "format": {
+                    "type": "date-time",
+                    "date": "none",
+                    "time": "locale-hour-minute"
+                  },
+                  "displayName": "Data",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fields": [
+                    {
+                      "fieldName": "media_movel_30",
+                      "displayName": "Média Móvel - 30 Períodos"
+                    },
+                    {
+                      "fieldName": "valor_usd",
+                      "displayName": "Cot. Atual - Valor USD"
+                    }
+                  ],
+                  "scale": {
+                    "type": "quantitative",
+                    "reverse": false
+                  },
+                  "axis": {
+                    "title": "Valor Cotação",
+                    "hideLabels": false,
+                    "hideGrid": false,
+                    "labelAngle": 0
+                  },
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "USD",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 2
+                    },
+                    "significantFigures": {
+                      "type": "all"
+                    }
+                  }
+                },
+                "color": {
+                  "legend": {
+                    "hideTitle": true,
+                    "hide": false,
+                    "position": "bottom"
+                  }
+                },
+                "label": {
+                  "show": false
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Média Móvel - 30 Períodos"
+              },
+              "mark": {
+                "size": 0.3
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 5,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "77772be2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "e4961783",
+                  "fields": [
+                    {
+                      "name": "qtd_registros",
+                      "expression": "`qtd_registros`"
+                    },
+                    {
+                      "name": "hora",
+                      "expression": "`hora`"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "IN_RANGE(`hora`, NULL, NULL)"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "hora",
+                  "axis": {
+                    "title": "Horário",
+                    "hideLabels": false,
+                    "hideGrid": false,
+                    "labelAngle": 0
+                  },
+                  "format": {
+                    "type": "date-time",
+                    "date": "locale-number-month",
+                    "time": "locale-hour-minute",
+                    "leadingZeros": true
+                  },
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "qtd_registros",
+                  "displayName": "Qtd. Registros",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "text": {
+                    "fieldName": "qtd_registros",
+                    "format": {
+                      "type": "number-plain",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      },
+                      "significantFigures": {
+                        "type": "all"
+                      }
+                    },
+                    "displayName": "Qtd. Registros"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Volume de Registros - Hora",
+                "headerAlignment": "center",
+                "showDescription": false
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "4b3654e8",
+            "queries": [
+              {
+                "name": "dashboards/01f0dae228741f91bbf3e503f5199288/datasets/01f0db3ec6f91dbabe1f9aaa9e4d77b6_hora",
+                "query": {
+                  "datasetName": "e4961783",
+                  "fields": [
+                    {
+                      "name": "hora",
+                      "expression": "`hora`"
+                    },
+                    {
+                      "name": "hora_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "hora",
+                    "queryName": "dashboards/01f0dae228741f91bbf3e503f5199288/datasets/01f0db3ec6f91dbabe1f9aaa9e4d77b6_hora"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Intervalo Data",
+                "showDescription": false
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "f996687f",
+            "multilineTextboxSpec": {
+              "lines": [
+                "## <span style=\"text-align:justify;display:block;\">Análise e Monitoramento de Cotações de Criptomoedas</span>"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS"
+    },
+    {
+      "name": "ff97cc7f",
+      "displayName": "Global Filters",
+      "layout": [
+        {
+          "widget": {
+            "name": "1bdc438a",
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {},
+              "frame": {
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS"
+    },
     {
       "name": "45f4137c",
       "displayName": "Dash Bitcoin",
@@ -111,7 +1201,7 @@
             "name": "b5247dcf",
             "multilineTextboxSpec": {
               "lines": [
-                "Última Cotação"
+                "## <span style=\"text-align:center;display:block;\">Última Cotação</span>"
               ]
             }
           },
@@ -127,7 +1217,7 @@
             "name": "4c752277",
             "multilineTextboxSpec": {
               "lines": [
-                "Maior Cotação"
+                "## <span style=\"text-align:center;display:block;\">Maior Cotação</span>"
               ]
             }
           },
@@ -143,7 +1233,7 @@
             "name": "2cb6b6c8",
             "multilineTextboxSpec": {
               "lines": [
-                "Menor Cotação"
+                "## <span style=\"text-align:center;display:block;\">Menor Cotação</span>"
               ]
             }
           },
@@ -260,12 +1350,12 @@
                   "datasetName": "e58af57f",
                   "fields": [
                     {
-                      "name": "timestamp",
-                      "expression": "`timestamp`"
-                    },
-                    {
                       "name": "valor_brl",
                       "expression": "`valor_brl`"
+                    },
+                    {
+                      "name": "timestamp",
+                      "expression": "`timestamp`"
                     }
                   ],
                   "disaggregated": true
@@ -289,7 +1379,10 @@
                   }
                 },
                 "label": {
-                  "show": true
+                  "show": true,
+                  "text": {
+                    "fieldName": "valor_brl"
+                  }
                 }
               },
               "frame": {
@@ -345,44 +1438,63 @@
           },
           "position": {
             "x": 0,
-            "y": 4,
+            "y": 6,
             "width": 6,
             "height": 10
           }
-        }
-      ],
-      "pageType": "PAGE_TYPE_CANVAS"
-    },
-    {
-      "name": "ff97cc7f",
-      "displayName": "Global Filters",
-      "layout": [
+        },
         {
           "widget": {
-            "name": "5ff59e95",
-            "spec": {
-              "version": 2,
-              "widgetType": "filter-single-select",
-              "encodings": {},
-              "frame": {
-                "showTitle": true
-              }
+            "name": "624c37e2",
+            "multilineTextboxSpec": {
+              "lines": [
+                "# <span style=\"text-align:center;display:block\"><span style=\"font-size: 48px;line-height: 1.5;\">**Cotações por Período**</span></span>"
+              ]
             }
           },
           "position": {
             "x": 0,
-            "y": 0,
-            "width": 1,
+            "y": 4,
+            "width": 6,
             "height": 2
           }
         }
       ],
-      "pageType": "PAGE_TYPE_GLOBAL_FILTERS"
+      "pageType": "PAGE_TYPE_CANVAS"
     }
   ],
   "uiSettings": {
+    "locale": "pt-BR",
     "theme": {
-      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+      "canvasBackgroundColor": {
+        "light": "#FAFAFB",
+        "dark": "#1F272D"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#11171C"
+      },
+      "fontColor": {
+        "light": "#11171C",
+        "dark": "#E8ECF0"
+      },
+      "selectionColor": {
+        "light": "#2272B4",
+        "dark": "#8ACAFF"
+      },
+      "visualizationColors": [
+        "#077A9D",
+        "#FFAB00",
+        "#00A972",
+        "#FF3621",
+        "#8BCAE7",
+        "#AB4057",
+        "#99DDB4",
+        "#FCA4A1",
+        "#919191",
+        "#BF7080"
+      ],
+      "widgetHeaderAlignment": "LEFT"
     },
     "applyModeEnabled": false
   }
