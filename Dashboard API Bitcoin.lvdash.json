@@ -1,0 +1,389 @@
+{
+  "datasets": [
+    {
+      "name": "a9dc07f1",
+      "displayName": "preco_minimo",
+      "queryLines": [
+        "SELECT\r\n",
+        "valor_brl        AS last_price,\r\n",
+        "timestamp        AS last_timestamp\r\n",
+        "FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data\r\n",
+        "WHERE criptomoeda = 'BTC'\r\n",
+        "ORDER BY timestamp DESC\r\n",
+        "LIMIT 1"
+      ]
+    },
+    {
+      "name": "ebc6d358",
+      "displayName": "preco_maximo",
+      "queryLines": [
+        "SELECT\r\n",
+        "valor_brl  AS max_price,\r\n",
+        "timestamp  AS max_timestamp\r\n",
+        "FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data\r\n",
+        "WHERE criptomoeda = 'BTC'\r\n",
+        "ORDER BY valor_brl DESC, timestamp DESC\r\n",
+        "LIMIT 1"
+      ]
+    },
+    {
+      "name": "1842af6c",
+      "displayName": "ultimo_preco",
+      "queryLines": [
+        "\r\n",
+        "SELECT\r\n",
+        "valor_brl  AS min_price,\r\n",
+        "timestamp  AS min_timestamp\r\n",
+        "FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data\r\n",
+        "WHERE criptomoeda = 'BTC'\r\n",
+        "ORDER BY valor_brl ASC, timestamp DESC\r\n",
+        "LIMIT 1"
+      ]
+    },
+    {
+      "name": "e58af57f",
+      "displayName": "dados_bitcoin",
+      "queryLines": [
+        "SELECT \r\n",
+        "    timestamp,\r\n",
+        "    valor_brl\r\n",
+        "FROM pipeline_api_bitcoin.bitcoin_delta_data.bitcoin_data\r\n",
+        "where criptomoeda = 'BTC'\r\n",
+        "ORDER BY timestamp"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "45f4137c",
+      "displayName": "Dash Bitcoin",
+      "layout": [
+        {
+          "widget": {
+            "name": "3225b115",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "1842af6c",
+                  "fields": [
+                    {
+                      "name": "min_timestamp",
+                      "expression": "`min_timestamp`"
+                    },
+                    {
+                      "name": "min_price",
+                      "expression": "`min_price`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "`min_timestamp`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "min_price"
+                },
+                "period": {
+                  "fieldName": "min_timestamp"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "b5247dcf",
+            "multilineTextboxSpec": {
+              "lines": [
+                "Última Cotação"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "4c752277",
+            "multilineTextboxSpec": {
+              "lines": [
+                "Maior Cotação"
+              ]
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "2cb6b6c8",
+            "multilineTextboxSpec": {
+              "lines": [
+                "Menor Cotação"
+              ]
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "c240313f",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ebc6d358",
+                  "fields": [
+                    {
+                      "name": "max_timestamp",
+                      "expression": "`max_timestamp`"
+                    },
+                    {
+                      "name": "max_price",
+                      "expression": "`max_price`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "`max_timestamp`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max_price"
+                },
+                "period": {
+                  "fieldName": "max_timestamp"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 1,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "c151d0a6",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a9dc07f1",
+                  "fields": [
+                    {
+                      "name": "last_timestamp",
+                      "expression": "`last_timestamp`"
+                    },
+                    {
+                      "name": "last_price",
+                      "expression": "`last_price`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "`last_timestamp`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "last_price"
+                },
+                "period": {
+                  "fieldName": "last_timestamp"
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 1,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "81a9e703",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "e58af57f",
+                  "fields": [
+                    {
+                      "name": "timestamp",
+                      "expression": "`timestamp`"
+                    },
+                    {
+                      "name": "valor_brl",
+                      "expression": "`valor_brl`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "timestamp",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "valor_brl",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": false,
+                "showDescription": false
+              },
+              "mark": {
+                "colors": [
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 3
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 2
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 3
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 4
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 5
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 6
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 7
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 8
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 9
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 10
+                  }
+                ],
+                "size": 1.8
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 6,
+            "height": 10
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS"
+    },
+    {
+      "name": "ff97cc7f",
+      "displayName": "Global Filters",
+      "layout": [
+        {
+          "widget": {
+            "name": "5ff59e95",
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {},
+              "frame": {
+                "showTitle": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
